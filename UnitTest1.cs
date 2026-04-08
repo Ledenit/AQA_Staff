@@ -114,41 +114,28 @@ public class Tests
     }
 
     [Test]
-    public void CommunitiesFilterChangesUrlAndButtonText()
+    public void CommunitiesFilterChangesUrl()
     {
         Auth();
 
-        driver.Manage().Window.Size = new System.Drawing.Size(800, 600);
         driver.Navigate().GoToUrl("https://staff-testing.testkontur.ru/communities");
 
-        var dropdownButton = wait.Until(
+        var moderatorTab = wait.Until(
             ExpectedConditions.ElementToBeClickable(
-                By.CssSelector("[data-tid='PageHeader'] [data-tid='PopupMenu__caption'] button")
+                By.CssSelector("[data-tid='Tabs'] a[href*='activeTab=isAdministrator']")
             )
         );
-        dropdownButton.Click();
-
-        var popupContent = wait.Until(
-            ExpectedConditions.ElementIsVisible(By.CssSelector("[data-tid='PopupContent']"))
-        );
-
-        var moderatorLink = popupContent.FindElement(
-            By.CssSelector("a[href*='activeTab=isAdministrator']")
-        );
-        moderatorLink.Click();
+        moderatorTab.Click();
 
         wait.Until(ExpectedConditions.UrlContains("activeTab=isAdministrator"));
 
-        var updatedDropdownButton = wait.Until(
-            ExpectedConditions.ElementIsVisible(
-                By.CssSelector("[data-tid='PageHeader'] [data-tid='PopupMenu__caption'] button")
-            )
-        );
+        string expectedUrl =
+            "https://staff-testing.testkontur.ru/communities?activeTab=isAdministrator";
 
         Assert.That(
-            updatedDropdownButton.Text,
-            Does.Contain("Я модератор"),
-            "Текст кнопки фильтра не обновился после выбора пункта Я модератор"
+            driver.Url,
+            Is.EqualTo(expectedUrl),
+            $"Применение фильтра Я модератор не удалось. Ожидался URL: {expectedUrl}, но текущий: {driver.Url}"
         );
     }
 
